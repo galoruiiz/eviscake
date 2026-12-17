@@ -15,7 +15,8 @@ export interface ShoppingItem {
   price: number | null; // precio estimado de la línea completa
   type: ShoppingItemType;
   purchased: boolean;
-  paid_price: number | null; // lo que realmente se pagó
+  paid_price: number | null; // precio pagado por unidad
+  units: number; // unidades compradas (gasto = paid_price × units)
   created_at: string;
 }
 

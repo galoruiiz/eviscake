@@ -1,7 +1,7 @@
 import { supabase } from "../supabaseClient";
 import type { ShoppingItem } from "../types";
 
-const SELECT = "id, name, quantity, price, type, purchased, paid_price, created_at";
+const SELECT = "id, name, quantity, price, type, purchased, paid_price, units, created_at";
 
 export async function listShoppingItems(): Promise<ShoppingItem[]> {
   const { data, error } = await supabase
@@ -31,6 +31,11 @@ export async function setShoppingItemPurchased(id: string, purchased: boolean): 
 
 export async function setShoppingItemPaidPrice(id: string, paid_price: number | null): Promise<void> {
   const { error } = await supabase.from("shopping_items").update({ paid_price }).eq("id", id);
+  if (error) throw error;
+}
+
+export async function setShoppingItemUnits(id: string, units: number): Promise<void> {
+  const { error } = await supabase.from("shopping_items").update({ units }).eq("id", id);
   if (error) throw error;
 }
 

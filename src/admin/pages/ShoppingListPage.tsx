@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   Plus,
+  Minus,
   Trash2,
   Loader2,
   Square,
@@ -18,6 +19,7 @@ import {
   createShoppingItem,
   setShoppingItemPurchased,
   setShoppingItemPaidPrice,
+  setShoppingItemUnits,
   deleteShoppingItem,
   deletePurchasedItems,
 } from "../../lib/api/shopping";
@@ -74,7 +76,7 @@ export default function ShoppingListPage() {
   const pending = items.filter((i) => !i.purchased);
   const purchased = items.filter((i) => i.purchased);
 
-  const spent = purchased.reduce((sum, i) => sum + (i.paid_price ?? 0), 0);
+  const spent = purchased.reduce((sum, i) => sum + (i.paid_price ?? 0) * i.units, 0);
 
   const groups = TYPES.map((t) => ({
     ...t,
@@ -131,6 +133,17 @@ export default function ShoppingListPage() {
         prev.map((i) => (i.id === item.id ? { ...i, paid_price: item.paid_price } : i))
       );
       toast.error("No se pudo guardar el precio.");
+    }
+  };
+
+  const changeUnits = async (item: ShoppingItem, units: number) => {
+    if (units < 1) return;
+    setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, units } : i)));
+    try {
+      await setShoppingItemUnits(item.id, units);
+    } catch {
+      setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, units: item.units } : i)));
+      toast.error("No se pudo guardar la cantidad.");
     }
   };
 
@@ -278,7 +291,7 @@ export default function ShoppingListPage() {
               </div>
               <div className="divide-y divide-gray-50">
                 {purchased.map((item) => (
-                  <div key={item.id} className="flex items-center gap-3 px-5 py-3">
+                  <div key={item.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-5 py-3">
                     <button
                       onClick={() => togglePurchased(item)}
                       title="Volver a pendiente"
@@ -286,9 +299,14 @@ export default function ShoppingListPage() {
                     >
                       <SquareCheck size={22} />
                     </button>
-                    <div className="flex-1 min-w-0">
+                    <div className="flex-1 min-w-[8rem]">
                       <p className="text-sm text-gray-400 line-through truncate">{item.name}</p>
                       {item.quantity && <p className="text-gray-300 text-xs">{item.quantity}</p>}
+                      {item.units > 1 && item.paid_price != null && (
+                        <p className="text-pink-500 text-xs font-semibold">
+                          {item.units} × {money(item.paid_price)} = {money(item.units * item.paid_price)}
+                        </p>
+                      )}
                     </div>
                     <label className="flex items-center gap-1 bg-gray-50 rounded-xl px-3 py-2 focus-within:ring-2 focus-within:ring-pink-200">
                       <span className="text-xs text-gray-400 whitespace-nowrap">Pagué $</span>
@@ -308,6 +326,22 @@ export default function ShoppingListPage() {
                         className="w-20 bg-transparent text-sm text-gray-700 focus:outline-none"
                       />
                     </label>
+                    <div className="flex items-center bg-gray-50 rounded-xl" title="Unidades">
+                      <button
+                        onClick={() => changeUnits(item, item.units - 1)}
+                        disabled={item.units <= 1}
+                        className="p-2 text-gray-400 hover:text-pink-500 disabled:opacity-30 transition-colors"
+                      >
+                        <Minus size={14} />
+                      </button>
+                      <span className="text-sm font-semibold text-gray-700 w-7 text-center">×{item.units}</span>
+                      <button
+                        onClick={() => changeUnits(item, item.units + 1)}
+                        className="p-2 text-gray-400 hover:text-pink-500 transition-colors"
+                      >
+                        <Plus size={14} />
+                      </button>
+                    </div>
                     <button
                       onClick={() => handleDelete(item)}
                       title="Eliminar"
