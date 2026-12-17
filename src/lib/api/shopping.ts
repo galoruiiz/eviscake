@@ -12,7 +12,7 @@ export async function listShoppingItems(): Promise<ShoppingItem[]> {
   return data as ShoppingItem[];
 }
 
-export type ShoppingItemInput = Pick<ShoppingItem, "name" | "quantity" | "price" | "type">;
+export type ShoppingItemInput = Pick<ShoppingItem, "name" | "quantity" | "type">;
 
 export async function createShoppingItem(input: ShoppingItemInput): Promise<ShoppingItem> {
   const { data, error } = await supabase

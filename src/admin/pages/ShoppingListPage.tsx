@@ -53,7 +53,6 @@ export default function ShoppingListPage() {
   // Formulario de alta
   const [name, setName] = useState("");
   const [quantity, setQuantity] = useState("");
-  const [price, setPrice] = useState("");
   const [type, setType] = useState<ShoppingItemType>("ingredientes");
   const [adding, setAdding] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
@@ -75,7 +74,6 @@ export default function ShoppingListPage() {
   const pending = items.filter((i) => !i.purchased);
   const purchased = items.filter((i) => i.purchased);
 
-  const estimatedPending = pending.reduce((sum, i) => sum + (i.price ?? 0), 0);
   const spent = purchased.reduce((sum, i) => sum + (i.paid_price ?? 0), 0);
 
   const groups = TYPES.map((t) => ({
@@ -91,13 +89,11 @@ export default function ShoppingListPage() {
       const item = await createShoppingItem({
         name: name.trim(),
         quantity: quantity.trim(),
-        price: parsePrice(price),
         type,
       });
       setItems((prev) => [...prev, item]);
       setName("");
       setQuantity("");
-      setPrice("");
       nameRef.current?.focus();
     } catch {
       toast.error("No se pudo agregar el ítem.");
@@ -172,7 +168,6 @@ export default function ShoppingListPage() {
           </h1>
           <p className="text-gray-400 text-sm mt-0.5">
             {pending.length} pendiente(s)
-            {estimatedPending > 0 && ` · Estimado ${money(estimatedPending)}`}
           </p>
         </div>
         {purchased.length > 0 && (
@@ -194,7 +189,7 @@ export default function ShoppingListPage() {
             placeholder="¿Qué necesitás? Ej: harina 0000"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className={`${inputClass} col-span-2 sm:col-span-4`}
+            className={`${inputClass} col-span-2 sm:col-span-5`}
           />
           <input
             type="text"
@@ -203,18 +198,10 @@ export default function ShoppingListPage() {
             onChange={(e) => setQuantity(e.target.value)}
             className={`${inputClass} sm:col-span-2`}
           />
-          <input
-            type="text"
-            inputMode="decimal"
-            placeholder="Precio estimado"
-            value={price}
-            onChange={(e) => setPrice(e.target.value)}
-            className={`${inputClass} sm:col-span-2`}
-          />
           <select
             value={type}
             onChange={(e) => setType(e.target.value as ShoppingItemType)}
-            className={`${inputClass} sm:col-span-2`}
+            className={`${inputClass} sm:col-span-3`}
           >
             {TYPES.map((t) => (
               <option key={t.value} value={t.value}>
@@ -225,7 +212,7 @@ export default function ShoppingListPage() {
           <button
             type="submit"
             disabled={adding}
-            className="sm:col-span-2 flex items-center justify-center gap-2 bg-pink-400 hover:bg-pink-500 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-md shadow-pink-100 transition-all disabled:opacity-60"
+            className="col-span-2 sm:col-span-2 flex items-center justify-center gap-2 bg-pink-400 hover:bg-pink-500 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-md shadow-pink-100 transition-all disabled:opacity-60"
           >
             {adding ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />} Agregar
           </button>
@@ -246,14 +233,12 @@ export default function ShoppingListPage() {
 
           {/* Pendientes, agrupados por tipo */}
           {groups.map((g) => {
-            const subtotal = g.items.reduce((s, i) => s + (i.price ?? 0), 0);
             return (
               <section key={g.value} className="bg-white rounded-3xl shadow-sm">
                 <div className="flex items-center justify-between px-5 pt-4 pb-2">
                   <h2 className="flex items-center gap-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">
                     <g.icon size={14} /> {g.label}
                   </h2>
-                  {subtotal > 0 && <span className="text-xs text-gray-400">≈ {money(subtotal)}</span>}
                 </div>
                 <div className="divide-y divide-gray-50">
                   {g.items.map((item) => (
@@ -269,9 +254,6 @@ export default function ShoppingListPage() {
                         <p className="font-semibold text-gray-800 text-sm truncate">{item.name}</p>
                         {item.quantity && <p className="text-gray-400 text-xs">{item.quantity}</p>}
                       </div>
-                      {item.price != null && (
-                        <span className="text-sm text-gray-500 whitespace-nowrap">≈ {money(item.price)}</span>
-                      )}
                       <button
                         onClick={() => handleDelete(item)}
                         title="Eliminar"
@@ -306,9 +288,7 @@ export default function ShoppingListPage() {
                     </button>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm text-gray-400 line-through truncate">{item.name}</p>
-                      {item.price != null && (
-                        <p className="text-gray-300 text-xs">Estimado {money(item.price)}</p>
-                      )}
+                      {item.quantity && <p className="text-gray-300 text-xs">{item.quantity}</p>}
                     </div>
                     <label className="flex items-center gap-1 bg-gray-50 rounded-xl px-3 py-2 focus-within:ring-2 focus-within:ring-pink-200">
                       <span className="text-xs text-gray-400 whitespace-nowrap">Pagué $</span>
