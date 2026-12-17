@@ -6,6 +6,19 @@ export interface CategoryRecord {
   order: number;
 }
 
+export type ShoppingItemType = "ingredientes" | "packaging" | "equipamiento" | "otros";
+
+export interface ShoppingItem {
+  id: string;
+  name: string;
+  quantity: string;
+  price: number | null; // precio estimado de la línea completa
+  type: ShoppingItemType;
+  purchased: boolean;
+  paid_price: number | null; // lo que realmente se pagó
+  created_at: string;
+}
+
 export interface Product {
   id: string;
   name: string;

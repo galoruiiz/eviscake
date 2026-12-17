@@ -4,6 +4,7 @@ import {
   LayoutDashboard,
   Cake,
   Tags,
+  ShoppingCart,
   LogOut,
   Menu,
   X,
@@ -15,6 +16,7 @@ const LINKS = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, end: true },
   { to: "/admin/productos", label: "Productos", icon: Cake, end: false },
   { to: "/admin/categorias", label: "Categorías", icon: Tags, end: false },
+  { to: "/admin/compras", label: "Compras", icon: ShoppingCart, end: false },
 ];
 
 export default function AdminLayout() {

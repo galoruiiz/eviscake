@@ -8,6 +8,7 @@ import DashboardPage from "./pages/DashboardPage";
 import ProductsListPage from "./pages/ProductsListPage";
 import ProductFormPage from "./pages/ProductFormPage";
 import CategoriesPage from "./pages/CategoriesPage";
+import ShoppingListPage from "./pages/ShoppingListPage";
 
 export default function AdminApp() {
   return (
@@ -27,6 +28,7 @@ export default function AdminApp() {
             <Route path="productos/nuevo" element={<ProductFormPage />} />
             <Route path="productos/:id" element={<ProductFormPage />} />
             <Route path="categorias" element={<CategoriesPage />} />
+            <Route path="compras" element={<ShoppingListPage />} />
           </Route>
         </Routes>
       </ToastProvider>
