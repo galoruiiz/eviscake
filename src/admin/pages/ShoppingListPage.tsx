@@ -61,7 +61,6 @@ export default function ShoppingListPage() {
 
   // Precio pagado: borrador mientras se escribe, por ítem
   const [paidDrafts, setPaidDrafts] = useState<Record<string, string>>({});
-  const [focusPaidId, setFocusPaidId] = useState<string | null>(null);
 
   const [clearOpen, setClearOpen] = useState(false);
   const [clearing, setClearing] = useState(false);
@@ -107,7 +106,6 @@ export default function ShoppingListPage() {
   const togglePurchased = async (item: ShoppingItem) => {
     const next = !item.purchased;
     setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, purchased: next } : i)));
-    if (next) setFocusPaidId(item.id);
     try {
       await setShoppingItemPurchased(item.id, next);
     } catch {
@@ -313,7 +311,6 @@ export default function ShoppingListPage() {
                       <input
                         type="text"
                         inputMode="decimal"
-                        autoFocus={focusPaidId === item.id}
                         value={
                           paidDrafts[item.id] ??
                           (item.paid_price != null ? item.paid_price.toLocaleString("es-AR") : "")
